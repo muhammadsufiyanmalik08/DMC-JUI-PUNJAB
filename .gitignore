@@ -1,0 +1,14 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+.netlify/
+firebase-applet-config.json
+public/frames/*
+!public/frames/.gitkeep
+public/slides/*
+!public/slides/.gitkeep

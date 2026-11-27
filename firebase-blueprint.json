@@ -1,0 +1,228 @@
+{
+  "entities": {
+    "SupporterStats": {
+      "title": "SupporterStats",
+      "description": "Atomic global supporter counter starting at 0 and incrementing by +1 on image download.",
+      "type": "object",
+      "properties": {
+        "count": {
+          "type": "integer",
+          "description": "Current total supporter count (minimum 0)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest supporter increment."
+        }
+      },
+      "required": ["count", "updatedAt"]
+    },
+    "CampaignConfig": {
+      "title": "CampaignConfig",
+      "description": "Active campaign branding, headlines, active transparent PNG frame URL, and background slide URLs.",
+      "type": "object",
+      "properties": {
+        "eyebrow": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Campaign eyebrow label displayed above the headline."
+        },
+        "campaignTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Primary campaign title."
+        },
+        "eventMeta": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "description": "Optional subtitle or metadata."
+        },
+        "activeFrameUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "pattern": "^(/|https://)[a-zA-Z0-9_\\-./:%?=&]+$",
+          "description": "Path or HTTPS URL to the active transparent PNG frame."
+        },
+        "slideUrls": {
+          "type": "array",
+          "description": "Active optimized JPEG background slide URLs.",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest config update."
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the verified administrator who saved the update."
+        }
+      },
+      "required": [
+        "eyebrow",
+        "campaignTitle",
+        "eventMeta",
+        "activeFrameUrl",
+        "updatedAt",
+        "updatedByUid"
+      ]
+    },
+    "GalleryImage": {
+      "title": "GalleryImage",
+      "description": "Metadata and Firebase Storage download URL for an optimized JPEG slider/gallery image.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Display filename."
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "pattern": "^(/|https://)[a-zA-Z0-9_\\-./:%?=&]+$",
+          "description": "Firebase Storage or hosted HTTPS URL of the JPEG image."
+        },
+        "storagePath": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300,
+          "description": "Firebase Storage object path for deletion."
+        },
+        "width": {
+          "type": "integer",
+          "description": "Optimized image width in pixels (<= 1920)."
+        },
+        "height": {
+          "type": "integer",
+          "description": "Optimized image height in pixels (<= 1920)."
+        },
+        "sizeBytes": {
+          "type": "integer",
+          "description": "Compressed JPEG file size in bytes (< 1 MB)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the image was uploaded."
+        },
+        "createdByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the verified administrator who uploaded the image."
+        }
+      },
+      "required": [
+        "name",
+        "url",
+        "storagePath",
+        "width",
+        "height",
+        "sizeBytes",
+        "createdAt",
+        "createdByUid"
+      ]
+    },
+    "CampaignFrame": {
+      "title": "CampaignFrame",
+      "description": "Metadata and Firebase Storage download URL for a transparent PNG campaign frame.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Display name of the frame."
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "pattern": "^(/|https://)[a-zA-Z0-9_\\-./:%?=&]+$",
+          "description": "Firebase Storage HTTPS URL of the PNG frame."
+        },
+        "storagePath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "Firebase Storage object path."
+        },
+        "width": {
+          "type": "integer",
+          "description": "Frame PNG width in pixels."
+        },
+        "height": {
+          "type": "integer",
+          "description": "Frame PNG height in pixels."
+        },
+        "sizeBytes": {
+          "type": "integer",
+          "description": "PNG file size in bytes."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the frame was uploaded."
+        },
+        "createdByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the verified administrator."
+        }
+      },
+      "required": [
+        "name",
+        "url",
+        "storagePath",
+        "width",
+        "height",
+        "sizeBytes",
+        "createdAt",
+        "createdByUid"
+      ]
+    }
+  },
+  "firestore": {
+    "/stats/supporters_v2": {
+      "schema": {
+        "$ref": "#/entities/SupporterStats"
+      },
+      "description": "Global supporter counter document starting at 0."
+    },
+    "/campaign_config/active": {
+      "schema": {
+        "$ref": "#/entities/CampaignConfig"
+      },
+      "description": "Active campaign configuration, selected transparent PNG frame, and background slide URLs."
+    },
+    "/gallery_images/{imageId}": {
+      "schema": {
+        "$ref": "#/entities/GalleryImage"
+      },
+      "description": "Metadata and Firebase Storage URLs for uploaded JPEG gallery/slider images."
+    },
+    "/campaign_frames/{frameId}": {
+      "schema": {
+        "$ref": "#/entities/CampaignFrame"
+      },
+      "description": "Metadata and Firebase Storage URLs for uploaded transparent PNG campaign frames."
+    }
+  }
+}

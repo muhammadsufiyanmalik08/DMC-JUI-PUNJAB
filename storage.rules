@@ -1,0 +1,44 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'muhammadsufiyanmalik08@gmail.com';
+    }
+
+    // Optimized JPEG slider/gallery images (< 1 MB)
+    match /slides/{fileName} {
+      allow read: if true;
+      allow write: if isAdmin()
+        && request.resource != null
+        && request.resource.size <= 1048576
+        && request.resource.contentType == 'image/jpeg';
+      allow delete: if isAdmin();
+    }
+
+    match /gallery/{fileName} {
+      allow read: if true;
+      allow write: if isAdmin()
+        && request.resource != null
+        && request.resource.size <= 1048576
+        && request.resource.contentType == 'image/jpeg';
+      allow delete: if isAdmin();
+    }
+
+    // Transparent PNG campaign frames (<= 15 MB)
+    match /frames/{fileName} {
+      allow read: if true;
+      allow write: if isAdmin()
+        && request.resource != null
+        && request.resource.size <= 15728640
+        && request.resource.contentType == 'image/png';
+      allow delete: if isAdmin();
+    }
+  }
+}

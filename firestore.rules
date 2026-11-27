@@ -1,0 +1,244 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'muhammadsufiyanmalik08@gmail.com';
+    }
+
+    function isValidSupporterStats(data) {
+      return data.keys().hasAll(['count', 'updatedAt'])
+        && data.keys().hasOnly(['count', 'updatedAt'])
+        && data.count is int
+        && data.count >= 0
+        && data.updatedAt == request.time;
+    }
+
+    function isValidSlideUrls(data) {
+      return !('slideUrls' in data) || (
+        data.slideUrls is list
+        && data.slideUrls.size() <= 20
+        && (
+          data.slideUrls.size() == 0
+          || (
+            data.slideUrls[0] is string
+            && data.slideUrls[0].size() >= 1
+            && data.slideUrls[0].size() <= 500
+          )
+        )
+      );
+    }
+
+    function isValidCampaignConfig(data) {
+      return data.keys().hasAll([
+          'eyebrow',
+          'campaignTitle',
+          'eventMeta',
+          'activeFrameUrl',
+          'updatedAt',
+          'updatedByUid'
+        ])
+        && data.keys().hasOnly([
+          'eyebrow',
+          'campaignTitle',
+          'eventMeta',
+          'activeFrameUrl',
+          'slideUrls',
+          'updatedAt',
+          'updatedByUid'
+        ])
+        && data.eyebrow is string
+        && data.eyebrow.size() >= 1
+        && data.eyebrow.size() <= 100
+        && data.campaignTitle is string
+        && data.campaignTitle.size() >= 1
+        && data.campaignTitle.size() <= 120
+        && data.eventMeta is string
+        && data.eventMeta.size() <= 120
+        && data.activeFrameUrl is string
+        && data.activeFrameUrl.size() >= 1
+        && data.activeFrameUrl.size() <= 500
+        && data.activeFrameUrl.matches('^(/|https://)[a-zA-Z0-9_\\-./:%?=&]+$')
+        && isValidSlideUrls(data)
+        && data.updatedAt == request.time
+        && data.updatedByUid is string
+        && isValidId(data.updatedByUid)
+        && data.updatedByUid == request.auth.uid;
+    }
+
+    function isValidGalleryImage(data) {
+      return data.keys().hasAll([
+          'name',
+          'url',
+          'storagePath',
+          'width',
+          'height',
+          'sizeBytes',
+          'createdAt',
+          'createdByUid'
+        ])
+        && data.keys().hasOnly([
+          'name',
+          'url',
+          'storagePath',
+          'width',
+          'height',
+          'sizeBytes',
+          'createdAt',
+          'createdByUid'
+        ])
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 120
+        && data.url is string
+        && data.url.size() >= 1
+        && data.url.size() <= 500
+        && data.url.matches('^(/|https://)[a-zA-Z0-9_\\-./:%?=&]+$')
+        && data.storagePath is string
+        && data.storagePath.size() <= 300
+        && data.width is int
+        && data.width >= 1
+        && data.width <= 1920
+        && data.height is int
+        && data.height >= 1
+        && data.height <= 1920
+        && data.sizeBytes is int
+        && data.sizeBytes >= 1
+        && data.sizeBytes <= 1048576
+        && data.createdAt == request.time
+        && data.createdByUid is string
+        && isValidId(data.createdByUid)
+        && data.createdByUid == request.auth.uid;
+    }
+
+    function isValidCampaignFrame(data) {
+      return data.keys().hasAll([
+          'name',
+          'url',
+          'storagePath',
+          'width',
+          'height',
+          'sizeBytes',
+          'createdAt',
+          'createdByUid'
+        ])
+        && data.keys().hasOnly([
+          'name',
+          'url',
+          'storagePath',
+          'width',
+          'height',
+          'sizeBytes',
+          'createdAt',
+          'createdByUid'
+        ])
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 120
+        && data.url is string
+        && data.url.size() >= 1
+        && data.url.size() <= 500
+        && data.url.matches('^(/|https://)[a-zA-Z0-9_\\-./:%?=&]+$')
+        && data.storagePath is string
+        && data.storagePath.size() >= 1
+        && data.storagePath.size() <= 300
+        && data.width is int
+        && data.width >= 200
+        && data.width <= 8000
+        && data.height is int
+        && data.height >= 200
+        && data.height <= 8000
+        && data.sizeBytes is int
+        && data.sizeBytes >= 1
+        && data.sizeBytes <= 15728640
+        && data.createdAt == request.time
+        && data.createdByUid is string
+        && isValidId(data.createdByUid)
+        && data.createdByUid == request.auth.uid;
+    }
+
+    match /stats/{statId} {
+      allow get: if isValidId(statId) && statId == 'supporters_v2';
+      allow list: if false;
+      allow create: if isValidId(statId)
+        && statId == 'supporters_v2'
+        && isValidSupporterStats(incoming())
+        && (incoming().count == 0 || incoming().count == 1);
+      allow update: if isValidId(statId)
+        && statId == 'supporters_v2'
+        && isValidSupporterStats(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['count', 'updatedAt'])
+        && (
+          (existing().count >= 0 && incoming().count == existing().count + 1)
+          || (isAdmin() && incoming().count == 0)
+        );
+      allow delete: if false;
+    }
+
+    match /campaign_config/{configId} {
+      allow get: if isValidId(configId) && configId == 'active';
+      allow list: if false;
+      allow create: if isAdmin()
+        && isValidId(configId)
+        && configId == 'active'
+        && isValidCampaignConfig(incoming());
+      allow update: if isAdmin()
+        && isValidId(configId)
+        && configId == 'active'
+        && isValidCampaignConfig(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'eyebrow',
+          'campaignTitle',
+          'eventMeta',
+          'activeFrameUrl',
+          'slideUrls',
+          'updatedAt',
+          'updatedByUid'
+        ]);
+      allow delete: if false;
+    }
+
+    match /gallery_images/{imageId} {
+      allow get: if isAdmin() && isValidId(imageId);
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(imageId)
+        && isValidGalleryImage(incoming());
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(imageId);
+    }
+
+    match /campaign_frames/{frameId} {
+      allow get: if isAdmin() && isValidId(frameId);
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(frameId)
+        && isValidCampaignFrame(incoming());
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(frameId);
+    }
+  }
+}

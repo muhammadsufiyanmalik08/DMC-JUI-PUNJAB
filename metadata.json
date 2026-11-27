@@ -1,0 +1,6 @@
+{
+  "name": "DMC JUI Punjab — Profile Campaign Studio",
+  "description": "Official Profile Campaign Studio for DMC JUI Punjab, Sargodha (26 November 2026). Create and download high-resolution campaign profile frames.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
